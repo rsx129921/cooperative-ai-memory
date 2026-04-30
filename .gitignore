@@ -13,6 +13,7 @@ backups/
 Thumbs.db
 .vscode/
 .idea/
+.claude/
 
 # Python (in case we add scripts later)
 __pycache__/
