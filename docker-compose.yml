@@ -33,10 +33,8 @@ services:
 
   cognee-mcp:
     build:
-      context: https://github.com/topoteretes/cognee.git#main
+      context: ./.cognee-source
       dockerfile: cognee-mcp/Dockerfile
-      args:
-        EXTRAS: neo4j
     container_name: caims-cognee-mcp
     restart: unless-stopped
     networks: [cognee_net]

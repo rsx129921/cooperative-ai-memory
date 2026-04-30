@@ -8,6 +8,9 @@
 *.tar.gz
 backups/
 
+# Cognee upstream source (clone target for local build context)
+.cognee-source/
+
 # OS / editor
 .DS_Store
 Thumbs.db
