@@ -41,7 +41,8 @@ claude mcp list   # cognee-memory should be 'connected'
 |----------------------|-------------------------------------------------------------|
 | Start                | `docker compose up -d`                                      |
 | Stop (keep data)     | `docker compose down`                                       |
-| Restart MCP only     | `docker compose restart cognee-mcp`                         |
+| Restart MCP only     | `docker compose restart cognee-mcp` *(does NOT pick up `.env` changes — see note below)* |
+| Apply `.env` changes | `docker compose up -d --force-recreate cognee-mcp`          |
 | Tail logs            | `docker compose logs -f cognee-mcp`                         |
 | Open Neo4j Browser   | `http://localhost:7474` (user: `neo4j`, password from `.env`) |
 | Rebuild image        | `docker compose build cognee-mcp` (pulls latest cognee main)|

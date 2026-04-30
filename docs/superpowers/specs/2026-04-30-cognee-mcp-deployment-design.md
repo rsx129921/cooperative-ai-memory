@@ -202,14 +202,16 @@ You have access to a `cognee-memory` MCP server backed by a Neo4j knowledge grap
 - After establishing a project convention (naming, structure, tooling choice).
 - After resolving a non-obvious bug where the root cause is worth remembering.
 - When the user explicitly says "remember that…" / "going forward…" / "from now on…".
+- **Proactively at the end of significant work:** offer 2–3 durable takeaways from the session and ask if they should be committed. Do NOT auto-commit — surface the candidates and wait for user approval. Example: *"Based on this session, I'd like to commit these to long-term memory: (1) <project> uses X for Y because Z, (2) the convention for foo is bar, (3) when you see error E it's almost always cause C. Want me to cognify them?"*
 
 **What NOT to commit:**
-- Conversation transcripts or the assistant's own speculative reasoning.
+- Conversation transcripts, raw chat exchanges, or the assistant's own speculative reasoning.
 - Information already trivially available in the codebase or git history.
 - Anything sensitive (credentials, customer PII, NDA material). For sensitive design work, also add the episodic-memory exclusion marker to the conversation.
+- **Do NOT bulk-import episodic-memory data into cognee.** Each tool plays a different role: episodic stores raw conversation archives; cognee stores curated atomic facts. If a past episodic conversation contains a durable fact you need now, search episodic for it, distill it manually, and cognify the distillation — never the transcript.
 
 **How to commit:**
-- Call the `cognify` tool with one or two concise sentences. Always lead with the project name (e.g., "CAIMS uses Azure OpenAI for both extraction and embeddings").
+- Call the `cognify` tool with one or two concise sentences. Always lead with the project name (e.g., "CAIMS uses Azure AI Foundry's gpt-5.4 deployment for extraction and text-embedding-3-large for embeddings").
 - Never call `prune` — that wipes the entire graph. Reserve `prune` for the user.
 
 **When the server is unavailable:**
@@ -218,9 +220,10 @@ You have access to a `cognee-memory` MCP server backed by a Neo4j knowledge grap
 - Do not silently proceed without long-term memory; surface the gap.
 
 **Relationship to episodic-memory:**
-- episodic-memory → searches past *conversation history* (who said what, when).
-- cognee-memory → searches a *curated graph of facts and decisions*.
-- They complement each other. "What did we do?" → episodic. "What's our convention for X?" → cognee.
+- episodic-memory → searches past *conversation history* (who said what, when, in which session).
+- cognee-memory → searches a *curated graph of atomic facts and decisions* explicitly committed across sessions.
+- They are **complementary, not redundant**. "What did we do?" / "What did I say last week?" → episodic. "What's our convention for X?" / "What did we decide about Y?" → cognee.
+- Sensible default: search cognee first for crisp answers; fall back to episodic for raw context when cognee comes up empty. They feed different needs and should both stay populated — episodic by archive automation, cognee by deliberate distillation.
 ```
 
 ## Lifecycle & operations
