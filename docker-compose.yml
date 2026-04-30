@@ -1,0 +1,50 @@
+name: caims
+
+networks:
+  cognee_net:
+    driver: bridge
+
+volumes:
+  neo4j_data:
+  neo4j_logs:
+  cognee_data:
+
+services:
+  neo4j:
+    image: neo4j:5-community
+    container_name: caims-neo4j
+    restart: unless-stopped
+    networks: [cognee_net]
+    ports:
+      - "127.0.0.1:7474:7474"   # Browser
+      - "127.0.0.1:7687:7687"   # Bolt
+    environment:
+      NEO4J_AUTH: "neo4j/${GRAPH_DATABASE_PASSWORD}"
+      NEO4J_PLUGINS: '["apoc"]'
+    volumes:
+      - neo4j_data:/data
+      - neo4j_logs:/logs
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:7474 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  cognee-mcp:
+    build:
+      context: https://github.com/topoteretes/cognee.git#main
+      dockerfile: cognee-mcp/Dockerfile
+      args:
+        EXTRAS: neo4j
+    container_name: caims-cognee-mcp
+    restart: unless-stopped
+    networks: [cognee_net]
+    ports:
+      - "127.0.0.1:8001:8000"   # host 8001 -> container 8000 (HTTP_PORT default)
+    env_file: .env
+    volumes:
+      - cognee_data:/app/.cognee
+    depends_on:
+      neo4j:
+        condition: service_healthy
