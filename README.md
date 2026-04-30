@@ -1,4 +1,4 @@
-# CAIMS — Cognee + Azure OpenAI Memory Stack
+# CAIMS — Cooperative AI Memory System
 
 Persistent, project-aware memory for Claude Code, running entirely on your workstation. CAIMS turns the decisions, conventions, and gotchas that normally evaporate at the end of a session into a queryable knowledge graph — so you stop re-explaining the same context every Monday morning.
 
