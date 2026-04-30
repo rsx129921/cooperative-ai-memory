@@ -11,6 +11,9 @@ backups/
 # Cognee upstream source (clone target for local build context)
 .cognee-source/
 
+# Scratch / discovery notes (per plan Task 2.5 — never committed)
+*.notes.md
+
 # OS / editor
 .DS_Store
 Thumbs.db
