@@ -698,7 +698,7 @@ cd C:/dev/CAIMS && git add docker-compose.yml && git commit -m "feat: add option
 Use the Write tool to create `C:/dev/CAIMS/README.md` with this content:
 
 ````markdown
-# CAIMS — Cognee + Azure OpenAI Memory Stack
+# CAIMS — Cooperative AI Memory System
 
 Local Docker deployment of [Cognee](https://github.com/topoteretes/cognee) with MCP transport for Claude Code, backed by Neo4j and Azure OpenAI Model Router.
 
