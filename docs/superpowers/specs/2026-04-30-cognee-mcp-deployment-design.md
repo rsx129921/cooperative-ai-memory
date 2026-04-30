@@ -9,6 +9,7 @@
 - One-command (`docker compose up -d`) deployment of Cognee with MCP transport, runnable on Windows + Docker Desktop.
 - Persistent knowledge-graph memory accessible to Claude Code across sessions and projects via the MCP `cognee-memory` server.
 - Use Azure OpenAI for both extraction and embeddings — no public OpenAI API, no local LLM.
+- Use **Azure OpenAI Model Router** (Balanced mode, curated subset) for extraction to get cost optimization without sacrificing schema-fidelity for graph extraction.
 - A real graph GUI (Neo4j Browser) for inspecting what's been ingested.
 - Global Claude Code guidance (in `~/.claude/CLAUDE.md`) so Claude reliably uses the tool.
 
@@ -18,6 +19,15 @@
 - Bulk codebase ingestion. The intended content is *distilled artifacts*: decisions, conventions, end-of-session summaries, recurring gotchas — not raw source files.
 - High availability, clustering, or backup automation beyond a documented manual snapshot command.
 - Authentication/authorization beyond the Neo4j password (single-user local deployment).
+
+## Prerequisites
+
+- **Azure OpenAI / Foundry resource in `East US 2` or `Sweden Central`** — these are the only regions that currently support Model Router deployments (per Microsoft Learn, model-router `2025-11-18`). If the existing tenant resource is elsewhere, a second resource must be provisioned in one of these regions specifically for the router.
+- **Two deployments inside that resource:**
+    1. A **Model Router** deployment (Balanced mode, custom subset — see [Model Router configuration](#model-router-configuration) below).
+    2. A **`text-embedding-3-large`** deployment (Model Router does not route embeddings — embeddings always need their own deployment).
+- Docker Desktop installed and WSL2 backend enabled on the Windows host.
+- Claude Code CLI installed on the host.
 
 ## Architecture
 
@@ -50,7 +60,7 @@
                                                   │
                                                   ▼
                                           Azure OpenAI
-                                  (gpt-4o + text-embedding-3-large)
+                              (Model Router + text-embedding-3-large)
 ```
 
 ## Repository layout
@@ -83,19 +93,19 @@ Networking: a single user-defined bridge network (`cognee_net`). `cognee-mcp` re
 Exact var names will be confirmed against the upstream `cognee-mcp` release at implementation time (see Open Questions §3). Canonical mapping:
 
 ```ini
-# --- LLM (Azure OpenAI for extraction) ---
+# --- LLM (Azure OpenAI Model Router for extraction) ---
 LLM_PROVIDER=azure
 LLM_API_KEY=
 LLM_ENDPOINT=https://YOUR-RESOURCE.openai.azure.com
-LLM_MODEL=gpt-4o                       # Azure deployment name (NOT the model family)
-LLM_API_VERSION=2024-08-01-preview
+LLM_MODEL=model-router                 # Azure deployment name of the Model Router deployment
+LLM_API_VERSION=2024-10-21             # GA API version that supports Model Router
 
-# --- Embeddings (Azure OpenAI) ---
+# --- Embeddings (Azure OpenAI — Model Router does NOT route embeddings) ---
 EMBEDDING_PROVIDER=azure
 EMBEDDING_API_KEY=
 EMBEDDING_ENDPOINT=https://YOUR-RESOURCE.openai.azure.com
-EMBEDDING_MODEL=text-embedding-3-large
-EMBEDDING_API_VERSION=2024-08-01-preview
+EMBEDDING_MODEL=text-embedding-3-large # Azure deployment name of the embeddings deployment
+EMBEDDING_API_VERSION=2024-10-21
 
 # --- Graph DB (Neo4j) ---
 GRAPH_DATABASE_PROVIDER=neo4j
@@ -113,6 +123,26 @@ MCP_PORT=8001
 ```
 
 `.env` (real values) is gitignored. `.env.example` is committed with all keys present and values blank. README documents the steps to copy and fill in.
+
+## Model Router configuration
+
+The Model Router deployment in Azure must be configured with a **curated model subset** so Cognee's structured extraction stays consistent. Nano-class models are excluded because their function-calling / schema-fidelity behavior is materially weaker on the entity-relationship extraction Cognee runs — including them in the pool causes occasional sparse-graph ingests that are hard to debug.
+
+| Setting        | Value                                                |
+|----------------|------------------------------------------------------|
+| Deployment name | `model-router` *(used as `LLM_MODEL`)*              |
+| Routing mode   | **Balanced**                                         |
+| Model subset   | `gpt-5`, `gpt-5-mini`, `gpt-5.2`, `gpt-4.1`          |
+| Excluded       | `gpt-5-nano`, `gpt-4.1-nano`, `gpt-4.1-mini`, `o4-mini`, all preview-class non-OpenAI models |
+| Auto-update    | On (lets new GPT-5.x versions enter the pool automatically) |
+
+**Why these specific models in the subset:**
+- `gpt-5` and `gpt-5.2`: high-quality extraction for dense/complex chunks.
+- `gpt-5-mini`: cost-optimized fallback that still produces clean extraction graphs.
+- `gpt-4.1`: covers any router-decided edge cases where 4.1 is judged best.
+- Excluding nanos and `o4-mini` prevents both schema-fidelity drift *and* the smallest-context-window trap (the effective context window of a Model Router deployment is the smallest model in the subset).
+
+**Note on GPT-5.4:** if a frontier deployment beyond GPT-5.2 is provisioned in the tenant and *can* be added to the router subset, do so during deployment review. If it cannot (e.g., it's a preview not yet supported by the router), leave the router config above and continue using the router deployment — frontier-pinning is an explicit alternative documented in [Open Questions §6](#open-questions-resolve-during-implementation).
 
 ## Data flow
 
@@ -222,11 +252,15 @@ Becomes the implementation acceptance checklist.
 
 | Symptom                                              | Likely cause                                                            | Remediation                                                                                       |
 |------------------------------------------------------|-------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------|
-| Cognee logs `401 Unauthorized` or `404` from Azure   | Wrong API key, wrong endpoint, or wrong deployment name                 | Verify the **deployment name** matches `LLM_MODEL` exactly (deployment name ≠ model family name). |
+| Cognee logs `401 Unauthorized` or `404` from Azure   | Wrong API key, wrong endpoint, or wrong deployment name                 | Verify the **deployment name** matches `LLM_MODEL` / `EMBEDDING_MODEL` exactly (deployment name ≠ model family name). |
+| Cognee logs `model not supported` or routing errors  | `LLM_API_VERSION` too old for Model Router                              | Use `2024-10-21` GA or newer. Confirm against the deployment's supported versions in Azure portal. |
+| Cognee logs `context length exceeded` on a chunk     | Chunk routed to a smaller model in the router subset                    | Effective context window = smallest model in subset. Tighten subset (drop smaller models) OR reduce Cognee chunk size. |
+| Inconsistent graph density between similar ingests   | Router selecting different underlying models per chunk                  | Either narrow the Model Subset to 2–3 closely-matched models, or pin `LLM_MODEL` to a single deployment. |
 | `cognee-mcp` exits with `Connection refused` to Neo4j | Started before Neo4j was healthy                                        | Healthcheck + `depends_on` covers this; if it persists, increase `start_period` on Neo4j.        |
 | Claude Code shows `cognee-memory` as disconnected    | Container down, or Claude Code version pre-dates SSE transport support  | `docker compose ps` to verify; if version-related, fall back to stdio variant (Open Questions §4). |
-| `cognify` runs but Neo4j stays empty                 | Deployment doesn't support function calling, or model is too small      | Swap `LLM_MODEL` to a function-calling-capable deployment (gpt-4o, gpt-4.1).                     |
+| `cognify` runs but Neo4j stays empty                 | Router selected a model that fumbled function calling                   | Tighten Model Subset to OpenAI gpt-5/5.2/5-mini/4.1 only (no preview-class non-OpenAI models).   |
 | Neo4j Browser refuses login                          | `NEO4J_AUTH` env mismatch with what was set on first volume init        | If first run, `docker compose down -v` and recreate (destroys data); else use `cypher-shell`.    |
+| Model Router deployment not appearing in Azure       | Resource not in supported region                                        | Model Router deployments are limited to `East US 2` and `Sweden Central`. Provision a resource there. |
 
 ## Security posture
 
@@ -243,3 +277,5 @@ Becomes the implementation acceptance checklist.
 3. **Exact env var names.** The Cognee project has shifted env var conventions across versions (e.g., `LLM_PROVIDER` vs `LLM_API_PROVIDER`, `EMBEDDING_*` vs `EMBEDDING_API_*`). Pin to the names in the `cognee-mcp` README at the version we deploy and update `.env.example` accordingly.
 4. **SSE vs stdio fallback.** Confirm Claude Code on Windows handles `--transport sse` cleanly. If issues surface, document a stdio-based alternative (`claude mcp add cognee-memory -- docker run -i --rm --network cognee_net -v cognee_data:/app/.cognee --env-file .env cognee/cognee-mcp:latest`) as a fallback in the README.
 5. **Neo4j heap sizing.** Default Neo4j 5 community heap is small. For typical memory workloads it's fine; if the graph grows, set `NEO4J_dbms_memory_heap_max__size` in compose. Defer until needed.
+6. **Frontier model availability for the router subset.** During deployment, confirm which GPT-5.x versions are addable to the Model Router subset (the Microsoft Learn doc lists `gpt-5`, `gpt-5-mini`, `gpt-5-nano`, `gpt-5-chat`, `gpt-5.2`, `gpt-5.2-chat` as of router version `2025-11-18`). If a newer frontier (e.g., GPT-5.4) is available *and* routable, add it to the subset. If it's not yet routable, document it in the README as an alternative `LLM_MODEL=<frontier-deployment-name>` swap for users who prefer pinning over routing.
+7. **API version compatibility.** `LLM_API_VERSION=2024-10-21` is GA and supports Model Router as of writing; verify no router-specific features in use (e.g., subset configuration via API) require a newer preview version. Bump if needed.
