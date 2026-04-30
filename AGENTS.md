@@ -87,7 +87,7 @@ cd /tmp && bash $CAIMS_HOME/hooks/preload-cognee-context.sh ; echo "exit:$?"
 
 ## Install — v0.2 routing rules (manual, one-time)
 
-The CLAUDE.md file at `~/.claude/CLAUDE.md` needs a "Memory routing & search strategy" section appended that teaches Claude when to use cognee vs episodic vs native auto-memory. The exact text lives in [`docs/superpowers/specs/2026-04-30-memory-harmony-v0.2-design.md`](docs/superpowers/specs/2026-04-30-memory-harmony-v0.2-design.md) under the heading "## The routing matrix (additions to global CLAUDE.md)".
+The CLAUDE.md file at `~/.claude/CLAUDE.md` needs a "Memory routing & search strategy" section appended that teaches Claude when to use cognee vs episodic vs native auto-memory. The exact text lives in [`docs/design/2026-04-30-memory-harmony-v0.2-design.md`](docs/design/2026-04-30-memory-harmony-v0.2-design.md) under the heading "## The routing matrix (additions to global CLAUDE.md)".
 
 To apply: read that section, paste it as an append at the end of `~/.claude/CLAUDE.md` (do not overwrite — append).
 

@@ -1,8 +1,10 @@
 # Cognee MCP Server — Local Docker Deployment
 
+> _Originally drafted during private development; preserved here as design reference._
+
 **Status:** Draft for review
 **Date:** 2026-04-30
-**Owner:** trace king
+**Owner:** rsx129921
 
 ## Goals
 

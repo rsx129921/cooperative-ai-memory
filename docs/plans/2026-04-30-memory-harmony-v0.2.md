@@ -1,5 +1,7 @@
 # Memory Harmony v0.2 — Implementation Plan
 
+> _Originally drafted during private development; preserved here as design reference._
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use `superpowers:subagent-driven-development` (recommended) or `superpowers:executing-plans` to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Codify routing/search rules between cognee + episodic + native auto-memory in global `~/.claude/CLAUDE.md`, and add a SessionStart hook that preloads cognee context for the current project via a direct Neo4j HTTP query (zero per-session Azure cost).
@@ -8,7 +10,7 @@
 
 **Tech Stack:** Bash (git-bash on Windows), `jq` for JSON merging, `curl` for Neo4j HTTP API. No new container, no new Python.
 
-**Spec:** `docs/superpowers/specs/2026-04-30-memory-harmony-v0.2-design.md`
+**Spec:** `docs/design/2026-04-30-memory-harmony-v0.2-design.md`
 
 ---
 
@@ -709,7 +711,7 @@ cd /tmp && bash C:/dev/CAIMS/hooks/preload-cognee-context.sh ; echo $?  # should
 
 ### Routing rules
 
-The v0.2 install also requires a one-time append to your global `~/.claude/CLAUDE.md` that codifies which memory system gets which kind of fact (cognee for project knowledge, native auto-memory for user/preference data, episodic for raw conversation history). The full matrix and reasoning live in the [v0.2 design spec](docs/superpowers/specs/2026-04-30-memory-harmony-v0.2-design.md).
+The v0.2 install also requires a one-time append to your global `~/.claude/CLAUDE.md` that codifies which memory system gets which kind of fact (cognee for project knowledge, native auto-memory for user/preference data, episodic for raw conversation history). The full matrix and reasoning live in the [v0.2 design spec](docs/design/2026-04-30-memory-harmony-v0.2-design.md).
 
 ### Prerequisites
 

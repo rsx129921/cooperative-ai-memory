@@ -42,7 +42,7 @@ The **"Cooperative"** in CAIMS refers to three memory systems working together �
 | **CAIMS** (this repo) | Architecture, conventions, design decisions, non-obvious bug root causes — facts that benefit from a graph | Queried on demand via the `cognee-memory` MCP server | Local Docker stack (Cognee + Neo4j + your chosen LLM provider) |
 | **Episodic-memory** | Raw conversation transcripts — *who said what, when* | Searched on demand via the `episodic-memory` MCP server | Local SQLite + embeddings, indexed from `~/.claude/projects/` |
 
-The **routing matrix** in `~/.claude/CLAUDE.md` (installed as part of v0.2 setup — see [the v0.2 design spec](docs/superpowers/specs/2026-04-30-memory-harmony-v0.2-design.md)) tells Claude which system to use for which kind of fact. The short version:
+The **routing matrix** in `~/.claude/CLAUDE.md` (installed as part of v0.2 setup — see [the v0.2 design spec](docs/design/2026-04-30-memory-harmony-v0.2-design.md)) tells Claude which system to use for which kind of fact. The short version:
 
 - *"From now on, prefer X over Y"* → **native auto-memory**
 - *"We decided X because Y"* / *"the convention is Z"* → **CAIMS**
@@ -119,7 +119,7 @@ Do not commit:
 - Information already in the codebase or git history.
 - Credentials, customer PII, or NDA material.
 
-The full routing rules between native auto-memory, CAIMS, and episodic-memory live in [`docs/superpowers/specs/2026-04-30-memory-harmony-v0.2-design.md`](docs/superpowers/specs/2026-04-30-memory-harmony-v0.2-design.md).
+The full routing rules between native auto-memory, CAIMS, and episodic-memory live in [`docs/design/2026-04-30-memory-harmony-v0.2-design.md`](docs/design/2026-04-30-memory-harmony-v0.2-design.md).
 
 ## Smoke test (after install)
 
@@ -145,7 +145,7 @@ If the round-trip works, you're good. To clean up the test fact afterward, open 
 ## Design and implementation docs
 
 - v0.1 (base stack): [`docs/superpowers/specs/2026-04-30-cognee-mcp-deployment-design.md`](docs/superpowers/specs/2026-04-30-cognee-mcp-deployment-design.md) · [implementation plan](docs/superpowers/plans/2026-04-30-cognee-mcp-deployment.md)
-- v0.2 (memory harmony hooks): [`docs/superpowers/specs/2026-04-30-memory-harmony-v0.2-design.md`](docs/superpowers/specs/2026-04-30-memory-harmony-v0.2-design.md) · [implementation plan](docs/superpowers/plans/2026-04-30-memory-harmony-v0.2.md)
+- v0.2 (memory harmony hooks): [`docs/design/2026-04-30-memory-harmony-v0.2-design.md`](docs/design/2026-04-30-memory-harmony-v0.2-design.md) · [implementation plan](docs/superpowers/plans/2026-04-30-memory-harmony-v0.2.md)
 
 ## Prerequisites
 
@@ -284,7 +284,7 @@ cd /tmp && bash $CAIMS_HOME/hooks/preload-cognee-context.sh ; echo $?  # should 
 
 ### Routing rules
 
-The v0.2 install also requires a one-time append to your global `~/.claude/CLAUDE.md` that codifies which memory system gets which kind of fact (cognee for project knowledge, native auto-memory for user/preference data, episodic for raw conversation history). The full matrix and reasoning live in the [v0.2 design spec](docs/superpowers/specs/2026-04-30-memory-harmony-v0.2-design.md).
+The v0.2 install also requires a one-time append to your global `~/.claude/CLAUDE.md` that codifies which memory system gets which kind of fact (cognee for project knowledge, native auto-memory for user/preference data, episodic for raw conversation history). The full matrix and reasoning live in the [v0.2 design spec](docs/design/2026-04-30-memory-harmony-v0.2-design.md).
 
 ### Prerequisites
 

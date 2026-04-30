@@ -1,5 +1,7 @@
 # Cognee MCP Docker Deployment — Implementation Plan
 
+> _Originally drafted during private development; preserved here as design reference._
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use `superpowers:subagent-driven-development` (recommended) or `superpowers:executing-plans` to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Stand up a local Docker deployment of Cognee with MCP transport so Claude Code has persistent knowledge-graph memory across sessions, backed by Neo4j and Azure OpenAI Model Router.
@@ -8,7 +10,7 @@
 
 **Tech Stack:** Docker Compose, Neo4j 5 Community, `cognee/cognee-mcp` (Python, embedded LanceDB + SQLite), Azure OpenAI (Model Router + text-embedding-3-large), Claude Code CLI MCP integration.
 
-**Spec:** `docs/superpowers/specs/2026-04-30-cognee-mcp-deployment-design.md`
+**Spec:** `docs/design/2026-04-30-cognee-mcp-deployment-design.md`
 
 ---
 
@@ -119,7 +121,7 @@ Expected: HTTP 200, JSON body containing a `data[0].embedding` array of 3072 flo
 
 ## Task 2: Verify upstream `cognee-mcp` image and pin env-var conventions
 
-**Files:** Creates `docs/superpowers/plans/2026-04-30-cognee-mcp-deployment.notes.md` (scratch notes; gitignored).
+**Files:** Creates `docs/plans/2026-04-30-cognee-mcp-deployment.notes.md` (scratch notes; gitignored).
 
 **Why:** Spec Open Questions §1, §2, §3 — the `cognee-mcp` Docker image existence, the `cognee-frontend` image existence, and the exact env-var names all need pinning before the compose file is written.
 
@@ -174,7 +176,7 @@ Record outcome:
 echo "*.notes.md" >> C:/dev/CAIMS/.gitignore
 ```
 
-Then write findings to `C:/dev/CAIMS/docs/superpowers/plans/2026-04-30-cognee-mcp-deployment.notes.md` with sections for each step's outcome.
+Then write findings to `C:/dev/CAIMS/docs/plans/2026-04-30-cognee-mcp-deployment.notes.md` with sections for each step's outcome.
 
 - [ ] **Step 2.6: Commit the .gitignore update**
 
@@ -702,7 +704,7 @@ Use the Write tool to create `C:/dev/CAIMS/README.md` with this content:
 
 Local Docker deployment of [Cognee](https://github.com/topoteretes/cognee) with MCP transport for Claude Code, backed by Neo4j and Azure OpenAI Model Router.
 
-See the design doc: [`docs/superpowers/specs/2026-04-30-cognee-mcp-deployment-design.md`](docs/superpowers/specs/2026-04-30-cognee-mcp-deployment-design.md).
+See the design doc: [`docs/design/2026-04-30-cognee-mcp-deployment-design.md`](docs/design/2026-04-30-cognee-mcp-deployment-design.md).
 
 ## Prerequisites
 

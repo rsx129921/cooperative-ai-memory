@@ -1,8 +1,10 @@
 # Memory Harmony — v0.2 Design
 
+> _Originally drafted during private development; preserved here as design reference._
+
 **Status:** Draft for review
 **Date:** 2026-04-30
-**Owner:** trace king
+**Owner:** rsx129921
 **Builds on:** [`2026-04-30-cognee-mcp-deployment-design.md`](./2026-04-30-cognee-mcp-deployment-design.md) (v0.1)
 
 ## Goals
@@ -207,9 +209,9 @@ C:\dev\CAIMS\
 │   ├── preload-cognee-context.sh                                (NEW)
 │   ├── install-hooks.sh                                         (NEW)
 │   └── uninstall-hooks.sh                                       (NEW)
-├── docs/superpowers/specs/
+├── docs/design/
 │   └── 2026-04-30-memory-harmony-v0.2-design.md                 (NEW — this file)
-├── docs/superpowers/plans/
+├── docs/plans/
 │   └── 2026-04-30-memory-harmony-v0.2.md                        (NEW — created by writing-plans)
 ├── README.md                                                     (UPDATE — add v0.2 install + ops section)
 └── ... (v0.1 files unchanged)

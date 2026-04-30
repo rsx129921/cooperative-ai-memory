@@ -8,7 +8,7 @@
 
 **Tech Stack:** `git`, `git-filter-repo`, `gh` (GitHub CLI), Bash. No Python, no test framework — this is a config/docs/release task. Verification gates replace TDD where there's nothing executable to test.
 
-**Reference design spec:** [`docs/superpowers/specs/2026-04-30-public-release-design.md`](../specs/2026-04-30-public-release-design.md)
+**Reference design spec:** [`docs/design/2026-04-30-public-release-design.md`](../design/2026-04-30-public-release-design.md)
 
 ---
 
