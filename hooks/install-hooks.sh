@@ -6,8 +6,13 @@
 
 set -e
 
+# Resolve the install script's own location so we point at the sibling hook
+# regardless of where CAIMS was cloned. The path written into settings.json
+# is the absolute resolved path — stable across future shells whether or not
+# the user has $CAIMS_HOME exported.
+SCRIPT_DIR="$(cd "$(dirname "$(realpath "$0")")" && pwd)"
 SETTINGS="$HOME/.claude/settings.json"
-HOOK_PATH="C:/dev/CAIMS/hooks/preload-cognee-context.sh"
+HOOK_PATH="$SCRIPT_DIR/preload-cognee-context.sh"
 HOOK_CMD="bash ${HOOK_PATH}"
 
 command -v jq >/dev/null 2>&1 || {

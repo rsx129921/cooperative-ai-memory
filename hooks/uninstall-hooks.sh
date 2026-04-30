@@ -5,8 +5,11 @@
 
 set -e
 
+# Resolve the uninstall script's own location to identify which hook entry
+# in settings.json belongs to this CAIMS clone.
+SCRIPT_DIR="$(cd "$(dirname "$(realpath "$0")")" && pwd)"
 SETTINGS="$HOME/.claude/settings.json"
-HOOK_PATH="C:/dev/CAIMS/hooks/preload-cognee-context.sh"
+HOOK_PATH="$SCRIPT_DIR/preload-cognee-context.sh"
 HOOK_CMD="bash ${HOOK_PATH}"
 
 [[ -f "$SETTINGS" ]] || {

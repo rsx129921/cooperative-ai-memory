@@ -5,13 +5,17 @@
 
 set -u
 
+# 0. Resolve script's own directory so the hook works regardless of where CAIMS is cloned
+SCRIPT_DIR="$(cd "$(dirname "$(realpath "$0")")" && pwd)"
+CAIMS_HOME="$(cd "$SCRIPT_DIR/.." && pwd)"
+
 # 1. Resolve project name from cwd (or CLAUDE_PROJECT_DIR if Claude Code passes it)
 PROJECT_DIR="${CLAUDE_PROJECT_DIR:-$PWD}"
 PROJECT=$(basename "$PROJECT_DIR")
 [[ -z "$PROJECT" ]] && exit 0
 
-# 2. Locate CAIMS .env (Neo4j creds)
-ENV_FILE="C:/dev/CAIMS/.env"
+# 2. Locate CAIMS .env (Neo4j creds) — sits next to this hook's parent dir
+ENV_FILE="$CAIMS_HOME/.env"
 [[ -r "$ENV_FILE" ]] || exit 0
 
 # 3. Cognee health check (1s timeout, silent on any non-200)
