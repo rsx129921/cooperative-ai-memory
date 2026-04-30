@@ -24,7 +24,7 @@ In an Azure OpenAI / Foundry resource, you must have:
 1. A chat-completion deployment (e.g., `gpt-5.4`, `gpt-4.1`, or any GPT-5.x variant) that supports function calling.
 2. A `text-embedding-3-large` (or compatible) deployment.
 
-If the resource has private/VNet networking, **add your workstation's public IP** to the firewall allowlist (Azure portal → resource → Networking → Firewall rules) — see [README.md troubleshooting](README.md) section.
+If the resource has private/VNet networking, **add your workstation's public IP** to the firewall allowlist (Azure portal → resource → Networking → Firewall rules) — see [README.md#troubleshooting](README.md#troubleshooting).
 
 ## Install — v0.1 base stack
 
@@ -35,15 +35,20 @@ cd C:/dev/CAIMS
 
 # 2. Copy env template and fill in real values
 cp .env.example .env
-# Edit .env — required fields:
+# Edit .env — required fields (defaults below match the Azure provider shape used in .env.example):
+#   LLM_PROVIDER=azure                          # default; switch to 'custom' only for *.services.ai.azure.com/openai/v1 endpoints
 #   LLM_API_KEY=<azure-openai-key>
-#   LLM_ENDPOINT=https://<your-resource>.services.ai.azure.com/openai/v1
-#       (or .openai.azure.com/openai/deployments/<dep>  -- depends on your endpoint shape)
-#   LLM_MODEL=openai/<deployment-name>          (LiteLLM custom-provider convention)
+#   LLM_ENDPOINT=https://<resource>.openai.azure.com/openai/deployments/<deployment-name>
+#   LLM_MODEL=azure/<deployment-name>           # prefix MUST match LLM_PROVIDER ('azure/' for azure, 'openai/' for custom)
+#   LLM_API_VERSION=2025-04-01-preview
+#   EMBEDDING_PROVIDER=azure
 #   EMBEDDING_API_KEY=<same-or-different-key>
-#   EMBEDDING_ENDPOINT=<same shape as LLM_ENDPOINT>
-#   EMBEDDING_MODEL=openai/<embedding-deployment-name>
+#   EMBEDDING_ENDPOINT=https://<resource>.openai.azure.com/openai/deployments/<embedding-deployment-name>
+#   EMBEDDING_MODEL=azure/<embedding-deployment-name>
+#   EMBEDDING_API_VERSION=2025-04-01-preview
 #   GRAPH_DATABASE_PASSWORD=<generate: openssl rand -base64 24 | tr -d /+= | cut -c1-24>
+# If your endpoint is the *.services.ai.azure.com/openai/v1 shape instead, set LLM_PROVIDER=custom
+# and use LLM_MODEL=openai/<deployment-name>; same swap for EMBEDDING_*. See "Common failure modes" below.
 
 # 3. Clone cognee source for build context (no published image at deploy time)
 git clone --depth 1 --branch main https://github.com/topoteretes/cognee.git .cognee-source
