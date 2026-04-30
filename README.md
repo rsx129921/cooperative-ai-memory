@@ -26,11 +26,44 @@ Claude Code's native auto-memory is great for *user* facts: "I prefer terse resp
 
 It is **not** the right home for project knowledge that grows over time — architecture decisions, naming conventions, the root cause of that one nasty bug, the reason a test must hit a real database instead of a mock. Those facts should be queryable on demand, related to each other in a graph, and reachable from every project where they apply.
 
-CAIMS is that second tier. Episodic-memory handles *"what did we say last Tuesday"*; CAIMS handles *"what did we decide."*
+CAIMS is that second tier — and it's designed to **cooperate** with two other memory systems Claude already has. The next section breaks down which fact belongs where.
 
 ### What stays local
 
 Everything except the LLM calls. The knowledge graph, embeddings, and conversation context never leave your workstation. The only outbound traffic is HTTPS to Azure OpenAI for entity extraction and embedding. Neo4j and cognee-mcp bind exclusively to `127.0.0.1`, so nothing on your LAN can reach them either.
+
+## How the three memory systems cooperate
+
+The **"Cooperative"** in CAIMS refers to three memory systems working together — *not* to multi-user collaboration. CAIMS is one of them; it only earns its keep when paired with the other two.
+
+| System | What it stores | How it loads | Where it lives |
+|---|---|---|---|
+| **Native auto-memory** | User identity, durable preferences, feedback, project status — small, stable facts | Loaded into every session automatically | `~/.claude/projects/<repo>/memory/` (built into Claude Code) |
+| **CAIMS** (this repo) | Architecture, conventions, design decisions, non-obvious bug root causes — facts that benefit from a graph | Queried on demand via the `cognee-memory` MCP server | Local Docker stack (Cognee + Neo4j + Azure OpenAI) |
+| **Episodic-memory** | Raw conversation transcripts — *who said what, when* | Searched on demand via the `episodic-memory` MCP server | Local SQLite + embeddings, indexed from `~/.claude/projects/` |
+
+The **routing matrix** in `~/.claude/CLAUDE.md` (installed as part of v0.2 setup — see [the v0.2 design spec](docs/superpowers/specs/2026-04-30-memory-harmony-v0.2-design.md)) tells Claude which system to use for which kind of fact. The short version:
+
+- *"From now on, prefer X over Y"* → **native auto-memory**
+- *"We decided X because Y"* / *"the convention is Z"* → **CAIMS**
+- *"What did we say last Tuesday?"* / *"how did we approach that bug back in March?"* → **episodic-memory**
+
+Volume scales differently by design: native stays tiny so it can be loaded every session, CAIMS grows freely because it's queried only when needed, episodic accumulates passively as you work.
+
+### Installing the other two
+
+**Native auto-memory** is built into Claude Code — nothing to install. It writes to `~/.claude/projects/<repo>/memory/` automatically whenever Claude saves a user, feedback, project, or reference memory.
+
+**Episodic-memory** is a separate Claude Code plugin maintained by [Jesse Vincent](https://github.com/obra/episodic-memory). Install it once and it auto-indexes every session you finish from that point on:
+
+```bash
+# In any Claude Code session:
+/plugin install episodic-memory@superpowers-marketplace
+```
+
+After installation it exposes MCP tools (`episodic_memory_search`, `episodic_memory_show`) that the routing rules reference. Repo: <https://github.com/obra/episodic-memory>.
+
+> **Recommended install order:** native is automatic, so install **CAIMS first** (the rest of this README), then **episodic-memory**, then apply the v0.2 routing rules to `~/.claude/CLAUDE.md`. Doing it in that order means the routing rules don't reference tools that aren't yet registered.
 
 ## How it works
 
