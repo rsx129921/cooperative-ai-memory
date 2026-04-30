@@ -102,3 +102,43 @@ claude mcp add --scope user cognee-memory -- \
 ```
 
 This trades fast warm queries for cleaner per-session lifecycle.
+
+## v0.2: Memory harmony hooks (optional but recommended)
+
+To make cognee context preload automatically at every Claude Code session start (so it feels as automatic as episodic-memory does), install the CAIMS SessionStart hook:
+
+```bash
+bash C:/dev/CAIMS/hooks/install-hooks.sh
+```
+
+This will:
+- Show you the proposed change to `~/.claude/settings.json`
+- Ask for `y/n` confirmation before writing
+- Back up the existing settings file with a timestamped suffix
+
+After install, every Claude Code session (in any directory) will run `preload-cognee-context.sh`, which:
+- Reads the project name from `basename $PWD`
+- Queries Neo4j over HTTP for top entities matching that name (max 10)
+- Injects the result as a Markdown system note into Claude's context
+
+**Cost:** $0 per session (no LLM call — pure graph query). **Latency:** <500ms typical. **Silent fail** if cognee/neo4j is down — the hook never adds error noise to your session.
+
+To uninstall:
+```bash
+bash C:/dev/CAIMS/hooks/uninstall-hooks.sh
+```
+
+To test the hook standalone (any directory):
+```bash
+cd C:/dev/CAIMS && bash hooks/preload-cognee-context.sh   # should show CAIMS entities
+cd /tmp && bash C:/dev/CAIMS/hooks/preload-cognee-context.sh ; echo $?  # should output nothing, exit 0
+```
+
+### Routing rules
+
+The v0.2 install also requires a one-time append to your global `~/.claude/CLAUDE.md` that codifies which memory system gets which kind of fact (cognee for project knowledge, native auto-memory for user/preference data, episodic for raw conversation history). The full matrix and reasoning live in the [v0.2 design spec](docs/superpowers/specs/2026-04-30-memory-harmony-v0.2-design.md).
+
+### Prerequisites
+
+- `jq` on PATH — `winget install jqlang.jq` on Windows.
+- v0.1 stack running — see "First-time setup" above.
