@@ -66,8 +66,8 @@ BACKUP="$SETTINGS.bak.$(date +%Y%m%d-%H%M%S)"
 cp "$SETTINGS" "$BACKUP"
 echo "Backup written: $BACKUP"
 
-# Merge
-TMP=$(mktemp)
+# Merge (mktemp template next to target so mv stays an atomic intra-filesystem rename on Windows)
+TMP=$(mktemp "$SETTINGS.tmp.XXXXXX")
 jq --argjson new "$NEW_ENTRY" '
     .hooks.SessionStart = ((.hooks.SessionStart // []) + [$new])
 ' "$SETTINGS" > "$TMP" && mv "$TMP" "$SETTINGS"
