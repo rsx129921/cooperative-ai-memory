@@ -1,0 +1,21 @@
+# Secrets & local config
+.env
+.env.*
+!.env.example
+
+# Docker volume backups (created by ad-hoc backup scripts)
+*.tgz
+*.tar.gz
+backups/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Python (in case we add scripts later)
+__pycache__/
+*.pyc
+.venv/
+venv/
